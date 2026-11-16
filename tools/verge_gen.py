@@ -1,25 +1,30 @@
 #!/usr/bin/env python3
-"""Generate a Clash Verge (Rev) Merge profile from openclash-rules.ini.
+"""Generate a Clash Verge (Rev) extension (Merge) profile from openclash-rules.ini.
 
 The ini stays the single source of truth; this script derives the desktop variant:
 Clash Verge runs mihomo locally with plenty of RAM, so the full template is used
 (ads / gfw / Netflix / TikTok / Spotify included, no low-memory trimming).
 
 Differences vs the OpenClash/subconverter pipeline, and why:
-* Output is a Merge file (全局扩展配置), not a full config: nodes come from the
-  subscription profile imported in Verge; this file only rewrites groups and rules.
+* Output is an extension config (扩展配置 / 旧名 Merge), not a full config: nodes
+  come from the subscription profile imported in Verge.
+* Verge >= 1.7 dropped prepend-rules / append-rules from the extension config and
+  replaces written lists wholesale. So rules and proxy-groups are emitted as plain
+  overrides: our rule set ends in MATCH, so replacing the subscription rules is
+  exactly the intent, and leaving both lists replaced keeps rules and groups
+  mutually consistent (a leftover subscription rule would point at a group that
+  no longer exists and mihomo would refuse to load the config).
 * subconverter turns regex groups into proxy-providers (one filter per group);
   Verge profiles have inline proxies, so every regex group becomes
-  `include-all: true` + `filter` — the native mihomo equivalent.
+  `include-all: true` + `filter` — the native mihomo equivalent. mihomo compiles
+  group filters with lookaround support, so the ini regexes run unmodified.
 * The VPS whitelist group gets a REJECT base member: provider-name spoofing is a
   router concern, but an absent VPS node would otherwise collapse to COMPATIBLE
   (which is direct). REJECT fails the group's URL probe, so the AI fallback chain
   skips it instead of leaking.
 * exclude_remarks cannot be expressed here — Verge imports every node the
-  subscription ships. Filter-based groups already exclude 流量/到期 info nodes
-  by regex; only 🧭 手动选择 (deliberately .*) shows them.
-* Rules are emitted as prepend-rules ending in our own MATCH, so the profile's
-  built-in rules never get a chance to diverge.
+  subscription ships. Region filters ignore 流量/到期 info nodes, but the
+  冷门 groups (negative region filter) and 🧭 手动选择 do list them.
 
 Usage:  python3 tools/verge_gen.py        (writes clash-verge.yaml)
 """
@@ -80,12 +85,18 @@ def emit(rules, groups):
             if m not in known:
                 raise ValueError(f"{g['name']}: unknown member {m}")
     out = [
-        "# Clash Verge (Rev) 全局扩展配置 —— 由 tools/verge_gen.py 从 openclash-rules.ini 生成,勿手改。",
-        "# 用法:Verge 里订阅作主 profile,本文件通过「订阅右键 → 编辑 Merge」或全局扩展配置接入。",
+        "# Clash Verge (Rev) 扩展配置 —— 由 tools/verge_gen.py 从 openclash-rules.ini 生成,勿手改。",
+        "# 用法:订阅作主 profile;订阅页右上角「全局扩展配置」→ Merge(或订阅右键 → 编辑扩展配置)粘贴本文件。",
+        "# 本文件不含节点,不能当本地 profile 直接导入(那样组会是空的)。",
+        "# Verge 1.7+ 的扩展配置只做覆写,列表是整份替换,且已移除 prepend-rules/append-rules;",
+        "# 因此下面的 rules / proxy-groups 是有意覆盖订阅的两份列表:规则自带 MATCH 收尾,组也由本文件独占。",
         "# 桌面端内存充足,使用全量规则(含广告/gfw/Netflix);低内存版不适用本文件。",
-        "# 节点来自订阅本身:VPS 节点(CF-WS-443)需要在订阅里存在,缺失时 AI 链自动跳过它(见脚本头注)。",
+        "# 节点仍来自订阅:VPS 节点(CF-WS-443)需要在订阅里存在,缺失时 AI 链自动跳过它(见脚本头注)。",
         "",
-        "prepend-rules:",
+        "profile:",
+        "  store-selected: true",
+        "",
+        "rules:",
     ]
     for r in rules:
         out.append(f"  - {r}")

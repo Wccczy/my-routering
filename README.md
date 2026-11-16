@@ -9,7 +9,7 @@
 | `quantumultx.private.conf` | 带订阅的 QX 配置，存在 `qx-subscriptions.local` 时生成（**gitignore，勿提交**） |
 | `tools/qx_gen.py` | 生成器：`python3 tools/qx_gen.py [--refresh]` |
 | `tools/qx_lint.py` | 独立语法/引用检查：`python3 tools/qx_lint.py [文件] [--offline]` |
-| `clash-verge.yaml` | Clash Verge (Rev) 全局扩展配置（Merge），由脚本从 ini 生成，桌面端用全量规则 |
+| `clash-verge.yaml` | Clash Verge (Rev) 扩展配置（Merge），由脚本从 ini 生成，桌面端用全量规则 |
 | `tools/verge_gen.py` | 生成器：`python3 tools/verge_gen.py`（改规则仍只改 ini，再重跑） |
 | `router/openclash_custom_overwrite.sh` | 路由器侧覆写钩子的存档版（关闭 provider 级健康检查，见下文「路由器侧」；改完要同步到 `/etc/openclash/custom/`） |
 | `router/openclash_policy.rb` | 两版共用的策略覆写及只读核验，精简版使用 `apply-small` / `audit-small` |
@@ -277,8 +277,8 @@ python3 tools/verge_gen.py          # 重新生成 Clash Verge 扩展配置
 
 ## Clash Verge（桌面）
 
-`clash-verge.yaml` 是 **Merge 全局扩展配置**，不是完整配置：节点来自你在 Verge 里导入的订阅。
-用法：订阅作主 profile，在「订阅右键 → 编辑 Merge」（或全局扩展配置）里粘贴本文件内容，
+`clash-verge.yaml` 是 **扩展配置（Merge）**，不是完整配置：节点来自你在 Verge 里导入的订阅。
+用法：订阅作主 profile，订阅页右上角「全局扩展配置」→ Merge（或订阅右键 →「编辑扩展配置」）粘贴本文件内容，
 或用 URL 导入本仓库 raw 地址。桌面端内存充足，规则与 `openclash-rules.ini` 全量版一致（含广告/gfw/Netflix）。
 
 与路由器管线的差异（详见 `tools/verge_gen.py` 头注）：
@@ -286,8 +286,12 @@ python3 tools/verge_gen.py          # 重新生成 Clash Verge 扩展配置
 - 正则组改为 mihomo 原生 `include-all: true` + `filter`（Verge 的节点是内联 proxies，无 provider 限制）。
 - `🏠 自建 VPS` 附带 REJECT 兜底成员：订阅里没有 `CF-WS-443` 时该组探活失败，
   AI 链自动跳过它，不会像 COMPATIBLE 那样退化成直连。
-- 规则以 `prepend-rules` 前置并以自己的 MATCH 结尾，订阅自带规则永不生效。
-- `exclude_remarks` 无法在此表达：含「流量/到期」的信息节点会出现在 🧭 手动选择 里（过滤组不受影响）。
+- 规则和策略组都用 `rules` / `proxy-groups` **整份覆盖**订阅，而不是前置插入。
+  Verge 1.7 起扩展配置移除了 `prepend-rules` / `append-rules`，写了也会被内核忽略；
+  只换 `proxy-groups` 不换 `rules` 会留下指向旧组名的订阅规则，mihomo 直接报
+  `proxy [...] not found` 拒绝加载。本文件的规则集自带 MATCH 收尾，覆盖是预期行为。
+- `exclude_remarks` 无法在此表达：含「流量/到期」的信息节点不会进入地区过滤组，
+  但会出现在 🧊 冷门节点/冷门自动 和 🧭 手动选择 里。
 
 
 ## 防泄露

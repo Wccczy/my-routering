@@ -1,9 +1,15 @@
-# Clash Verge (Rev) 全局扩展配置 —— 由 tools/verge_gen.py 从 openclash-rules.ini 生成,勿手改。
-# 用法:Verge 里订阅作主 profile,本文件通过「订阅右键 → 编辑 Merge」或全局扩展配置接入。
+# Clash Verge (Rev) 扩展配置 —— 由 tools/verge_gen.py 从 openclash-rules.ini 生成,勿手改。
+# 用法:订阅作主 profile;订阅页右上角「全局扩展配置」→ Merge(或订阅右键 → 编辑扩展配置)粘贴本文件。
+# 本文件不含节点,不能当本地 profile 直接导入(那样组会是空的)。
+# Verge 1.7+ 的扩展配置只做覆写,列表是整份替换,且已移除 prepend-rules/append-rules;
+# 因此下面的 rules / proxy-groups 是有意覆盖订阅的两份列表:规则自带 MATCH 收尾,组也由本文件独占。
 # 桌面端内存充足,使用全量规则(含广告/gfw/Netflix);低内存版不适用本文件。
-# 节点来自订阅本身:VPS 节点(CF-WS-443)需要在订阅里存在,缺失时 AI 链自动跳过它(见脚本头注)。
+# 节点仍来自订阅:VPS 节点(CF-WS-443)需要在订阅里存在,缺失时 AI 链自动跳过它(见脚本头注)。
 
-prepend-rules:
+profile:
+  store-selected: true
+
+rules:
   - DOMAIN,gemini.google.com,🧠 AI
   - DOMAIN,aistudio.google.com,🧠 AI
   - DOMAIN-SUFFIX,generativelanguage.googleapis.com,🧠 AI
