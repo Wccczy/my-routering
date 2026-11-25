@@ -30,6 +30,7 @@ rules:
   - IP-CIDR,199.38.181.0/24,DIRECT,no-resolve
   - DOMAIN-SUFFIX,wccczy.online,DIRECT
   - IP-CIDR,8.148.145.218/32,DIRECT,no-resolve
+  - DOMAIN-SUFFIX,orion.cathaypacific.com,DIRECT
   - GEOSITE,category-ads-all,🛑 广告拦截
   - GEOSITE,google-cn,DIRECT
   - GEOSITE,category-games@cn,DIRECT
