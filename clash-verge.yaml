@@ -35,6 +35,12 @@ rules:
   - GEOSITE,category-games@cn,DIRECT
   - GEOSITE,category-game-platforms-download,📥 游戏下载
   - GEOSITE,category-public-tracker,DIRECT
+  - DOMAIN-SUFFIX,google.cn,DIRECT
+  - DOMAIN-SUFFIX,googleapis.cn,DIRECT
+  - DOMAIN-SUFFIX,gstatic.cn,DIRECT
+  - DOMAIN-SUFFIX,gstaticcnapps.cn,DIRECT
+  - GEOSITE,google,🔎 Google
+  - GEOIP,google,🔎 Google,no-resolve
   - GEOSITE,cn,DIRECT
   - GEOIP,cn,DIRECT,no-resolve
   - GEOSITE,telegram,📨 Telegram
@@ -61,8 +67,6 @@ rules:
   - GEOSITE,cloudflare,☁️ cloudflare
   - DOMAIN-KEYWORD,cathaypacific,✈️ Cathay Pacific
   - GEOSITE,github,🧑‍💻 GitHub
-  - GEOSITE,google,🔎 Google
-  - GEOIP,google,🔎 Google,no-resolve
   - GEOSITE,microsoft,🪟 Microsoft
   - GEOSITE,gfw,🚀 代理兜底
   - MATCH,🐟 漏网之鱼
