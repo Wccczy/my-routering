@@ -172,6 +172,11 @@ curl -s -H "$A" "$C/group/$G/delay?timeout=8000&url=https%3A%2F%2Fcp.cloudflare.
 - `Provider_B10CBD`（`nvenix.shop` 订阅）长期拉到 0 个节点，日志报 `net/http: TLS handshake timeout`。
 - `🇹🇼 TW 专线` 整池（如 `IEPL 台湾-01 | x1`，服务器 `twdx1.cdnflow.help:9378`）曾整段时间全部超时，
   组级 fallback 会自动落到 `🇹🇼 TW 全部`；这类问题只能等机场修或手动换地区。
+- **`GEOSITE,google-cn` 直连桶整体失效**（2026-11-26）：国内四个 DNS（移动/Ali/Tencent/114）对
+  `fonts.gstatic.com`、`ssl/www/csi.gstatic.com`、`dl.google.com` 等 @cn 域名统一返回
+  `120.232.x`/`120.233.x` 移动假 IP，`203.208.50.1:443` 也已不通；直连必超时，
+  表现为 Google 字体一直加载、账号页/Play 很慢（页面主体正常，静态资源逐个挂十几秒）。
+  已删除该规则，域名统一落到 `GEOSITE,google → 🔎 Google`；若将来直连恢复，需重新验证再改回。
 
 ## 低内存路由器
 
